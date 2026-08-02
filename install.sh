@@ -113,13 +113,23 @@ log_success "Executable scripts deployed to ~/.local/bin/"
 
 # --- 5. Deploy Shell & X11 Dotfiles (shell/) ---
 log_step "Deploying Shell & X11 Dotfiles"
-if [ -d "$DOTFILES_DIR/shell" ]; then
+DEPLOY_SHELL=false
+for arg in "$@"; do
+    if [ "$arg" == "--shell" ] || [ "$arg" == "--force-shell" ]; then
+        DEPLOY_SHELL=true
+    fi
+done
+
+if [ "$DEPLOY_SHELL" = true ]; then
+    log_info "Deploying shell profiles from repository..."
     cp -f "$DOTFILES_DIR/shell/.bashrc" "$HOME/.bashrc"
     cp -f "$DOTFILES_DIR/shell/.zshrc" "$HOME/.zshrc" 2>/dev/null || true
     cp -f "$DOTFILES_DIR/shell/.xinitrc" "$HOME/.xinitrc" 2>/dev/null || true
     cp -f "$DOTFILES_DIR/shell/.xprofile" "$HOME/.xprofile" 2>/dev/null || true
     cp -f "$DOTFILES_DIR/shell/.Xresources" "$HOME/.Xresources" 2>/dev/null || true
     log_success "Shell & X11 profiles deployed."
+else
+    log_info "Preserving your existing host shell profiles (~/.bashrc). Use --shell to override."
 fi
 
 # --- 7. Interactive Credentials & Account Setup ---
@@ -201,16 +211,18 @@ if [ -f "$HOME/.config/spotify-tui/client.yml" ]; then
     log_success "Spotify TUI client API keys configured."
 fi
 
-# 3. Update ~/.bashrc & ~/.zshrc for WEATHER_LOCATION
-for rc in "$HOME/.bashrc" "$HOME/.zshrc"; do
-    if [ -f "$rc" ]; then
-        if ! grep -q "WEATHER_LOCATION=" "$rc"; then
-            echo -e "\nexport WEATHER_LOCATION=\"${WEATHER_LOCATION}\"" >> "$rc"
-        else
-            sed -i "s/export WEATHER_LOCATION=.*/export WEATHER_LOCATION=\"${WEATHER_LOCATION}\"/g" "$rc"
+# 3. Save WEATHER_LOCATION to local secrets env
+if [ "$DEPLOY_SHELL" = true ]; then
+    for rc in "$HOME/.bashrc" "$HOME/.zshrc"; do
+        if [ -f "$rc" ]; then
+            if ! grep -q "WEATHER_LOCATION=" "$rc"; then
+                echo -e "\nexport WEATHER_LOCATION=\"${WEATHER_LOCATION}\"" >> "$rc"
+            else
+                sed -i "s/export WEATHER_LOCATION=.*/export WEATHER_LOCATION=\"${WEATHER_LOCATION}\"/g" "$rc"
+            fi
         fi
-    fi
-done
+    done
+fi
 log_success "Qtile Weather location configured (${WEATHER_LOCATION})."
 
 # --- 8. PATH Environment Verification ---
