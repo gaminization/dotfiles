@@ -1,0 +1,3 @@
+setxkbmap en
+nitrogen --restore
+picom -f &

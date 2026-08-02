@@ -1,0 +1,36 @@
+# Dotfiles Privacy & Security Exclusions
+
+# Ephemeral & Session Folders
+old_dotfiles/
+archback/
+
+# Browser Caches, Histories & Active Sessions
+.config/discord/
+.config/qutebrowser/
+.config/Code/
+.config/Code - OSS/
+.config/pulse/
+.config/cef_user_data/
+.config/heroic/
+.config/fish/fish_history
+
+# Credentials, Keys, and Private Files
+*.key
+*.pem
+*.p12
+*.pfx
+.env
+.env.*
+!.env.example
+*.gpg
+*secret*
+*password*
+!bin/rofi-wifi-menu.sh
+
+# System Logs & Caches
+*.log
+.cache/
+__pycache__/
+*.pyc
+.ds_store
+Thumbs.db
